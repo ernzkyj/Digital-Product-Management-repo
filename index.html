@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Kampong Cart">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1E7A3B">
+<title>Kampong Cart — Hi-Fi Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ── Brand tokens from mood board ───────────────────────── */
+:root {
+  --kc-green-deep: #1E7A3B;
+  --kc-green: #4CAF50;
+  --kc-green-soft: #8ED08A;
+  --kc-green-pale: #E8F5E9;
+  --kc-orange: #FF7A3D;
+  --kc-yellow: #FFC857;
+  --kc-cream: #FFF4E6;
+  --kc-cream-deep: #F5E9CF;
+  --kc-charcoal: #1F2937;
+  --kc-gray: #6B7280;
+  --kc-gray-light: #E5E7EB;
+  --kc-white: #FFFFFF;
+  --shadow-sm: 0 1px 2px rgba(31,41,55,0.05);
+  --shadow: 0 4px 12px rgba(31,41,55,0.08);
+  --shadow-lg: 0 12px 32px rgba(31,41,55,0.12);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+html, body { font-family: 'Poppins', sans-serif; background: #ECE5D5; color: var(--kc-charcoal); min-height: 100vh; }
+
+/* ── Stage / lab layout (DESKTOP) ───────────────────────── */
+.lab {
+  min-height: 100vh;
+  padding: 24px 20px 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ── MOBILE responsive overrides moved to bottom of stylesheet ── */
+.lab-head { text-align: center; margin-bottom: 28px; max-width: 720px; }
+.lab-head .badge {
+  display: inline-block; background: var(--kc-green-deep); color: var(--kc-cream);
+  font-size: 10px; letter-spacing: 2px; padding: 5px 12px; border-radius: 999px;
+  font-weight: 600; margin-bottom: 12px;
+}
+.lab-head h1 {
+  font-size: 28px; font-weight: 700; color: var(--kc-charcoal); margin-bottom: 4px;
+}
+.lab-head h1 .accent { font-family: 'Caveat', cursive; color: var(--kc-green-deep); font-weight: 700; font-size: 36px; }
+.lab-head p { color: var(--kc-gray); font-size: 14px; }
+
+/* ── Screen navigator ──────────────────────────────────── */
+.nav-rail {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: rgba(31, 41, 55, 0.96); backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(255,255,255,0.08);
+  padding: 14px 16px 18px;
+  z-index: 1000;
+  display: flex; gap: 8px; overflow-x: auto;
+  scrollbar-width: none;
+}
+.nav-rail::-webkit-scrollbar { display: none; }
+.nav-rail-inner { display: flex; gap: 8px; margin: 0 auto; padding: 0 4px; }
+.nav-chip {
+  flex-shrink: 0; padding: 9px 16px; border-radius: 999px;
+  background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.7);
+  font-size: 12px; font-weight: 500; cursor: pointer; border: 1px solid transparent;
+  transition: all .2s ease; white-space: nowrap;
+  display: flex; align-items: center; gap: 7px;
+}
+.nav-chip:hover { background: rgba(255,255,255,0.12); color: #fff; }
+.nav-chip.active {
+  background: var(--kc-green); color: white; border-color: var(--kc-green-soft);
+  box-shadow: 0 0 0 3px rgba(76,175,80,0.25);
+}
+.nav-chip .num {
+  width: 18px; height: 18px; border-radius: 50%; background: rgba(255,255,255,0.15);
+  display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700;
+}
+.nav-chip.active .num { background: rgba(255,255,255,0.3); }
+
+/* ── Phone frame ────────────────────────────────────────── */
+.stage {
+  display: flex; justify-content: center; align-items: flex-start;
+  gap: 32px; flex-wrap: wrap; width: 100%; max-width: 1400px;
+}
+.phone {
+  width: 390px; height: 800px;
+  background: var(--kc-charcoal); border-radius: 44px;
+  padding: 12px; box-shadow: var(--shadow-lg), 0 24px 60px rgba(31,41,55,0.18);
+  position: relative; flex-shrink: 0;
+}
+.phone::before {
+  content: ''; position: absolute; top: 28px; left: 50%; transform: translateX(-50%);
+  width: 110px; height: 30px; background: #000; border-radius: 18px; z-index: 100;
+}
+.screen {
+  width: 100%; height: 100%; background: var(--kc-cream);
+  border-radius: 32px; overflow: hidden; position: relative;
+}
+.status-bar {
+  height: 44px; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 28px 0 32px; font-size: 14px; font-weight: 600; color: var(--kc-charcoal);
+  flex-shrink: 0;
+}
+.status-icons { display: flex; gap: 5px; align-items: center; }
+.status-icons svg { width: 16px; height: 11px; }
+
+.screen-body {
+  position: absolute; top: 44px; left: 0; right: 0; bottom: 0;
+  overflow-y: auto; scrollbar-width: none;
+}
+.screen-body::-webkit-scrollbar { display: none; }
+
+/* ── Common components ─────────────────────────────────── */
+.btn-primary {
+  background: var(--kc-green-deep); color: white;
+  padding: 16px 24px; border-radius: 16px; border: none;
+  font-family: inherit; font-size: 15px; font-weight: 600;
+  cursor: pointer; width: 100%; transition: all .2s;
+  box-shadow: 0 4px 12px rgba(30,122,59,0.25);
+}
+.btn-primary:hover { background: #186830; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(30,122,59,0.35); }
+.btn-primary:active { transform: translateY(0); }
+.btn-secondary {
+  background: white; color: var(--kc-green-deep); border: 1.5px solid var(--kc-green-deep);
+  padding: 14px 20px; border-radius: 14px;
+  font-family: inherit; font-size: 14px; font-weight: 600;
+  cursor: pointer; transition: all .2s;
+}
+.btn-secondary:hover { background: var(--kc-green-pale); }
+.btn-orange {
+  background: var(--kc-orange); color: white;
+  padding: 13px 18px; border-radius: 12px; border: none;
+  font-family: inherit; font-size: 14px; font-weight: 600;
+  cursor: pointer; transition: all .2s;
+  box-shadow: 0 4px 10px rgba(255,122,61,0.3);
+}
+.btn-orange:hover { background: #ed6929; }
+
+.tagline { font-family: 'Caveat', cursive; color: var(--kc-green-deep); font-weight: 600; }
+
+/* ── Bottom tab bar ─────────────────────────────────────── */
+.tabbar {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: white; border-top: 1px solid var(--kc-gray-light);
+  padding: 10px 8px 22px;
+  display: flex; justify-content: space-around;
+  border-radius: 0 0 32px 32px;
+}
+.tab {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  font-size: 10px; color: var(--kc-gray); font-weight: 500;
+  cursor: pointer; padding: 4px 10px; transition: all .2s;
+}
+.tab.active { color: var(--kc-green-deep); }
+.tab svg { width: 22px; height: 22px; stroke-width: 1.8; }
+
+/* ────────────────── SCREEN 1: WELCOME ────────────────── */
+.welcome { display: flex; flex-direction: column; height: 100%; padding: 60px 28px 36px; position: relative; overflow: hidden; }
+.welcome::before {
+  content: ''; position: absolute; top: -100px; right: -80px;
+  width: 280px; height: 280px; background: var(--kc-green-soft);
+  opacity: 0.4; border-radius: 50%; z-index: 0;
+}
+.welcome::after {
+  content: ''; position: absolute; bottom: 80px; left: -60px;
+  width: 200px; height: 200px; background: var(--kc-yellow);
+  opacity: 0.3; border-radius: 50%; z-index: 0;
+}
+.welcome > * { position: relative; z-index: 1; }
+.welcome-logo {
+  width: 90px; height: 90px; background: white; border-radius: 24px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 32px; box-shadow: var(--shadow);
+}
+.welcome h2 { font-size: 32px; font-weight: 700; line-height: 1.15; color: var(--kc-charcoal); }
+.welcome .accent { font-family: 'Caveat', cursive; color: var(--kc-green-deep); font-size: 42px; display: block; margin-top: 4px; }
+.welcome p { color: var(--kc-gray); margin: 16px 0 32px; font-size: 15px; line-height: 1.5; }
+.welcome-features { margin-bottom: 36px; display: flex; flex-direction: column; gap: 14px; }
+.welcome-feat { display: flex; align-items: center; gap: 12px; }
+.welcome-feat .ico {
+  width: 38px; height: 38px; background: white; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-sm);
+}
+.welcome-feat .ico svg { width: 18px; height: 18px; color: var(--kc-green-deep); }
+.welcome-feat span { font-size: 13px; font-weight: 500; color: var(--kc-charcoal); }
+.welcome-actions { margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
+.welcome-actions .alt { text-align: center; color: var(--kc-gray); font-size: 13px; margin-top: 8px; cursor: pointer; }
+.welcome-actions .alt b { color: var(--kc-green-deep); font-weight: 600; }
+
+/* ────────────────── SCREEN 2: BUILDING ────────────────── */
+.bld { padding: 16px 24px; }
+.scr-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.back-btn {
+  width: 36px; height: 36px; border-radius: 50%; background: white;
+  display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-sm); cursor: pointer;
+}
+.back-btn svg { width: 16px; height: 16px; }
+.bld h2 { font-size: 22px; font-weight: 700; margin: 16px 0 4px; }
+.bld .sub { color: var(--kc-gray); font-size: 13px; margin-bottom: 20px; }
+.search {
+  display: flex; align-items: center; gap: 10px; background: white;
+  padding: 14px 16px; border-radius: 14px; box-shadow: var(--shadow-sm); margin-bottom: 16px;
+}
+.search input { border: none; outline: none; font-family: inherit; font-size: 14px; flex: 1; background: transparent; }
+.bld-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+.bld-item {
+  background: white; padding: 16px; border-radius: 14px; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between;
+  border: 2px solid transparent; transition: all .2s; box-shadow: var(--shadow-sm);
+}
+.bld-item:hover { border-color: var(--kc-green); }
+.bld-item.selected { border-color: var(--kc-green-deep); background: var(--kc-green-pale); }
+.bld-item-info h4 { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+.bld-item-info p { font-size: 11px; color: var(--kc-gray); }
+.bld-item-meta {
+  display: flex; align-items: center; gap: 5px; font-size: 11px;
+  color: var(--kc-green-deep); font-weight: 600; background: var(--kc-green-pale);
+  padding: 4px 10px; border-radius: 20px;
+}
+
+/* ────────────────── SCREEN 3: HOME ────────────────── */
+.home { padding: 14px 20px 110px; }
+.home-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.home-greet h3 { font-size: 18px; font-weight: 700; }
+.home-greet p { font-size: 11px; color: var(--kc-gray); display: flex; align-items: center; gap: 4px; margin-top: 2px; }
+.avatar {
+  width: 42px; height: 42px; border-radius: 50%; background: var(--kc-orange);
+  color: white; display: flex; align-items: center; justify-content: center;
+  font-weight: 600; font-size: 14px; cursor: pointer;
+  border: 2px solid white; box-shadow: var(--shadow-sm);
+}
+.live-banner {
+  background: linear-gradient(135deg, var(--kc-green-deep) 0%, var(--kc-green) 100%);
+  color: white; padding: 20px; border-radius: 20px; margin-bottom: 18px;
+  position: relative; overflow: hidden; cursor: pointer;
+  box-shadow: 0 8px 24px rgba(30,122,59,0.25);
+}
+.live-banner::before {
+  content: ''; position: absolute; top: -40px; right: -40px;
+  width: 140px; height: 140px; background: rgba(255,255,255,0.08); border-radius: 50%;
+}
+.live-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 600; letter-spacing: 1.5px; opacity: 0.9; margin-bottom: 8px; }
+.live-tag .pulse {
+  width: 7px; height: 7px; background: var(--kc-yellow); border-radius: 50%;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(1.4); }
+}
+.live-banner h4 { font-size: 17px; font-weight: 600; line-height: 1.3; position: relative; }
+.live-banner .prog {
+  background: rgba(255,255,255,0.15); height: 8px; border-radius: 4px;
+  margin: 14px 0 8px; overflow: hidden; position: relative;
+}
+.live-banner .prog-fill {
+  height: 100%; width: 80%; background: var(--kc-yellow); border-radius: 4px;
+  animation: fillUp 1s ease-out;
+}
+@keyframes fillUp { from { width: 0; } }
+.live-banner .prog-meta { display: flex; justify-content: space-between; font-size: 11px; opacity: 0.9; position: relative; }
+
+.stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 22px; }
+.stat-card {
+  background: white; padding: 14px; border-radius: 16px; box-shadow: var(--shadow-sm);
+}
+.stat-card .label { font-size: 10px; color: var(--kc-gray); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+.stat-card .val { font-size: 22px; font-weight: 700; color: var(--kc-green-deep); margin: 4px 0 2px; }
+.stat-card .meta { font-size: 10px; color: var(--kc-gray); display: flex; align-items: center; gap: 3px; }
+.stat-card .meta .up { color: var(--kc-green); font-weight: 600; }
+
+.section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; margin-top: 4px; }
+.section-head h4 { font-size: 15px; font-weight: 600; }
+.section-head a { font-size: 12px; color: var(--kc-green-deep); font-weight: 600; cursor: pointer; }
+
+.pool-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+.pool-card {
+  background: white; padding: 14px; border-radius: 16px; box-shadow: var(--shadow-sm);
+  cursor: pointer; transition: transform .2s;
+  display: flex; gap: 12px; align-items: center;
+}
+.pool-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.pool-card .ico {
+  width: 48px; height: 48px; border-radius: 14px; background: var(--kc-green-pale);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 22px;
+}
+.pool-card .info { flex: 1; }
+.pool-card .info h5 { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+.pool-card .info p { font-size: 11px; color: var(--kc-gray); }
+.pool-card .meta-right {
+  text-align: right; font-size: 10px;
+}
+.pool-card .meta-right .save {
+  background: var(--kc-orange); color: white; padding: 3px 8px; border-radius: 10px;
+  font-weight: 600; display: inline-block; margin-bottom: 4px;
+}
+.pool-card .meta-right .time { color: var(--kc-gray); }
+
+.quick-add {
+  background: var(--kc-cream-deep); padding: 14px; border-radius: 16px; cursor: pointer;
+  display: flex; align-items: center; gap: 12px; margin-bottom: 14px;
+  border: 1.5px dashed var(--kc-orange); transition: all .2s;
+}
+.quick-add:hover { background: #f0e0bf; }
+.quick-add .ico {
+  width: 40px; height: 40px; border-radius: 12px; background: var(--kc-orange); color: white;
+  display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 300;
+}
+.quick-add .text h5 { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+.quick-add .text p { font-size: 11px; color: var(--kc-gray); }
+
+/* ────────────────── SCREEN 4: BROWSE ────────────────── */
+.browse { padding: 14px 20px 110px; }
+.browse h3 { font-size: 20px; font-weight: 700; margin-bottom: 14px; }
+.cat-row {
+  display: flex; gap: 8px; overflow-x: auto; margin: 0 -20px 16px; padding: 0 20px 4px;
+  scrollbar-width: none;
+}
+.cat-row::-webkit-scrollbar { display: none; }
+.cat-chip {
+  flex-shrink: 0; padding: 8px 14px; background: white; border-radius: 999px;
+  font-size: 12px; font-weight: 500; cursor: pointer; box-shadow: var(--shadow-sm);
+  border: 1.5px solid transparent;
+}
+.cat-chip.active { background: var(--kc-green-deep); color: white; border-color: var(--kc-green-deep); }
+.prod-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.prod-card {
+  background: white; border-radius: 16px; overflow: hidden; cursor: pointer;
+  box-shadow: var(--shadow-sm); transition: transform .2s;
+}
+.prod-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.prod-img {
+  height: 110px; background: var(--kc-green-pale);
+  display: flex; align-items: center; justify-content: center; font-size: 48px;
+  position: relative;
+}
+.prod-badge {
+  position: absolute; top: 8px; left: 8px;
+  background: var(--kc-orange); color: white; font-size: 9px; font-weight: 700;
+  padding: 3px 8px; border-radius: 10px; letter-spacing: 0.5px;
+}
+.prod-info { padding: 10px 12px 12px; }
+.prod-info h5 { font-size: 12px; font-weight: 600; margin-bottom: 3px; line-height: 1.3; }
+.prod-info .qty { font-size: 10px; color: var(--kc-gray); margin-bottom: 6px; }
+.prod-info .price-row { display: flex; align-items: baseline; gap: 5px; margin-bottom: 6px; }
+.prod-info .price { font-size: 15px; font-weight: 700; color: var(--kc-green-deep); }
+.prod-info .strike { font-size: 11px; color: var(--kc-gray); text-decoration: line-through; }
+.prod-info .retailer { font-size: 9px; color: var(--kc-gray); font-weight: 500; display: flex; align-items: center; gap: 3px; }
+.prod-info .retailer::before { content: '●'; color: var(--kc-green); font-size: 8px; }
+.add-btn {
+  margin-top: 8px; width: 100%; padding: 7px; background: var(--kc-green-pale);
+  color: var(--kc-green-deep); border: none; border-radius: 8px;
+  font-family: inherit; font-size: 11px; font-weight: 600; cursor: pointer;
+  transition: background .2s;
+}
+.add-btn:hover { background: #c8e8c9; }
+
+/* ────────────────── SCREEN 5: PRODUCT DETAIL ────────────────── */
+.pd { display: flex; flex-direction: column; height: 100%; }
+.pd-hero {
+  background: var(--kc-green-pale); height: 240px;
+  display: flex; align-items: center; justify-content: center; font-size: 100px;
+  position: relative; padding: 16px;
+}
+.pd-hero .pd-back {
+  position: absolute; top: 16px; left: 16px;
+  width: 38px; height: 38px; border-radius: 50%; background: white;
+  display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: var(--shadow);
+}
+.pd-hero .pd-fav {
+  position: absolute; top: 16px; right: 16px;
+  width: 38px; height: 38px; border-radius: 50%; background: white;
+  display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: var(--shadow);
+}
+.pd-content { background: white; flex: 1; border-radius: 28px 28px 0 0; padding: 22px 22px 100px; margin-top: -20px; position: relative; z-index: 2; overflow-y: auto; scrollbar-width: none; }
+.pd-content::-webkit-scrollbar { display: none; }
+.pd-content h2 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+.pd-content .pd-sub { color: var(--kc-gray); font-size: 13px; margin-bottom: 14px; }
+.compare-box { background: var(--kc-cream); border-radius: 14px; padding: 14px; margin-bottom: 16px; }
+.compare-head { font-size: 11px; font-weight: 600; color: var(--kc-gray); margin-bottom: 10px; letter-spacing: 1px; text-transform: uppercase; }
+.compare-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 0; border-bottom: 1px solid rgba(31,41,55,0.06);
+}
+.compare-row:last-child { border: none; }
+.compare-row.best { background: var(--kc-green-pale); margin: 0 -14px; padding: 10px 14px; border-radius: 8px; border: none; }
+.compare-name { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; }
+.compare-name .tag { font-size: 9px; background: var(--kc-green-deep); color: white; padding: 2px 6px; border-radius: 8px; font-weight: 700; }
+.compare-price { font-weight: 700; font-size: 14px; color: var(--kc-charcoal); }
+.compare-row.best .compare-price { color: var(--kc-green-deep); font-size: 15px; }
+
+.neighbor-card {
+  background: linear-gradient(135deg, #FFF7E6 0%, #FFEFCB 100%);
+  padding: 14px; border-radius: 14px; margin-bottom: 18px;
+  display: flex; align-items: center; gap: 12px;
+  border: 1.5px solid var(--kc-yellow);
+}
+.neighbor-card .ico { font-size: 28px; }
+.neighbor-card .text h5 { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+.neighbor-card .text p { font-size: 11px; color: var(--kc-gray); }
+.neighbor-card .text b { color: var(--kc-orange); font-weight: 700; }
+
+.pd-actions {
+  position: absolute; bottom: 0; left: 0; right: 0; padding: 16px 22px 28px;
+  background: white; border-top: 1px solid var(--kc-gray-light);
+  display: flex; gap: 10px; align-items: center; border-radius: 0 0 32px 32px;
+}
+.pd-qty {
+  display: flex; align-items: center; gap: 12px; background: var(--kc-cream); padding: 8px 12px; border-radius: 12px;
+}
+.pd-qty button { width: 24px; height: 24px; border-radius: 6px; border: none; background: white; cursor: pointer; font-weight: 600; font-size: 14px; color: var(--kc-charcoal); }
+.pd-qty span { font-weight: 600; font-size: 14px; min-width: 14px; text-align: center; }
+
+/* ────────────────── SCREEN 6: ACTIVE POOL ────────────────── */
+.pool-screen { padding: 14px 20px 100px; }
+.pool-head-card {
+  background: linear-gradient(135deg, var(--kc-green-deep) 0%, var(--kc-green) 100%);
+  color: white; padding: 22px; border-radius: 22px; margin-bottom: 18px; position: relative; overflow: hidden;
+}
+.pool-head-card::before {
+  content: ''; position: absolute; top: -60px; right: -40px;
+  width: 180px; height: 180px; background: rgba(255,255,255,0.06); border-radius: 50%;
+}
+.pool-head-card > * { position: relative; }
+.pool-head-card .live-tag { color: var(--kc-yellow); }
+.pool-head-card h2 { font-size: 22px; font-weight: 700; margin: 4px 0; }
+.pool-head-card .sub { font-size: 12px; opacity: 0.9; margin-bottom: 14px; }
+.pool-progress { display: flex; align-items: center; gap: 14px; }
+.pool-circ {
+  width: 80px; height: 80px; flex-shrink: 0; position: relative;
+}
+.pool-circ svg { transform: rotate(-90deg); }
+.pool-circ circle { fill: none; stroke-width: 7; }
+.pool-circ .bg { stroke: rgba(255,255,255,0.15); }
+.pool-circ .fg { stroke: var(--kc-yellow); stroke-linecap: round; }
+.pool-circ-text {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; line-height: 1;
+}
+.pool-circ-text .num { font-size: 22px; font-weight: 700; }
+.pool-circ-text .lbl { font-size: 9px; opacity: 0.8; margin-top: 1px; }
+.pool-info-text h5 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.pool-info-text p { font-size: 11px; opacity: 0.9; line-height: 1.4; }
+
+.members-row {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 18px;
+  background: white; padding: 12px 14px; border-radius: 14px; box-shadow: var(--shadow-sm);
+}
+.members-row .label { font-size: 11px; color: var(--kc-gray); margin-right: auto; }
+.member-avs { display: flex; }
+.member-av {
+  width: 28px; height: 28px; border-radius: 50%; border: 2px solid white;
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-size: 10px; font-weight: 600;
+  margin-left: -8px;
+}
+.member-av:first-child { margin-left: 0; }
+.member-av.empty { background: var(--kc-gray-light); color: var(--kc-gray); }
+.member-av.c1 { background: #E91E63; }
+.member-av.c2 { background: #3F51B5; }
+.member-av.c3 { background: #FF7A3D; }
+.member-av.c4 { background: #4CAF50; }
+
+.pool-items-section h4 { font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+.pool-item {
+  background: white; padding: 12px 14px; border-radius: 14px; margin-bottom: 8px;
+  display: flex; align-items: center; gap: 12px; box-shadow: var(--shadow-sm);
+}
+.pool-item .ico {
+  width: 40px; height: 40px; border-radius: 10px; background: var(--kc-cream);
+  display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;
+}
+.pool-item .info { flex: 1; }
+.pool-item .info h5 { font-size: 13px; font-weight: 600; }
+.pool-item .info p { font-size: 10px; color: var(--kc-gray); margin-top: 2px; }
+.pool-item .price { text-align: right; }
+.pool-item .price .now { font-size: 13px; font-weight: 700; color: var(--kc-green-deep); }
+.pool-item .price .save { font-size: 9px; color: var(--kc-orange); font-weight: 600; }
+
+.pool-cta {
+  position: absolute; bottom: 0; left: 0; right: 0; padding: 14px 20px 26px;
+  background: white; box-shadow: 0 -4px 20px rgba(0,0,0,0.05); display: flex; gap: 10px; align-items: center;
+  border-radius: 0 0 32px 32px;
+}
+.pool-cta .price-info { flex: 1; }
+.pool-cta .price-info .label { font-size: 10px; color: var(--kc-gray); }
+.pool-cta .price-info .val { font-size: 18px; font-weight: 700; color: var(--kc-green-deep); }
+.pool-cta button { flex: 1.4; }
+
+/* ────────────────── SCREEN 7: CART/CHECKOUT ────────────────── */
+.cart { padding: 14px 20px 130px; }
+.cart h3 { font-size: 20px; font-weight: 700; margin-bottom: 16px; }
+.cart-item {
+  background: white; padding: 12px 14px; border-radius: 14px; margin-bottom: 8px;
+  display: flex; align-items: center; gap: 12px; box-shadow: var(--shadow-sm);
+}
+.cart-item .ico { width: 50px; height: 50px; border-radius: 10px; background: var(--kc-cream); display: flex; align-items: center; justify-content: center; font-size: 24px; }
+.cart-item .info { flex: 1; }
+.cart-item .info h5 { font-size: 13px; font-weight: 600; }
+.cart-item .info p { font-size: 10px; color: var(--kc-gray); margin-top: 2px; }
+.cart-item .info .retailer { color: var(--kc-green-deep); font-weight: 600; }
+.cart-item .price { font-weight: 700; font-size: 14px; color: var(--kc-charcoal); }
+
+.section-card {
+  background: white; border-radius: 16px; padding: 16px; margin-top: 16px; box-shadow: var(--shadow-sm);
+}
+.section-card h4 { font-size: 13px; font-weight: 600; margin-bottom: 12px; }
+.locker-opt {
+  display: flex; align-items: center; gap: 10px; padding: 12px;
+  background: var(--kc-cream); border-radius: 12px; margin-bottom: 8px;
+  border: 1.5px solid transparent; cursor: pointer;
+}
+.locker-opt.selected { border-color: var(--kc-green-deep); background: var(--kc-green-pale); }
+.locker-opt .ico { font-size: 24px; }
+.locker-opt .text { flex: 1; }
+.locker-opt .text h5 { font-size: 12px; font-weight: 600; }
+.locker-opt .text p { font-size: 10px; color: var(--kc-gray); }
+.locker-opt .rad {
+  width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--kc-gray-light); flex-shrink: 0;
+  position: relative;
+}
+.locker-opt.selected .rad { border-color: var(--kc-green-deep); }
+.locker-opt.selected .rad::after { content: ''; position: absolute; inset: 3px; background: var(--kc-green-deep); border-radius: 50%; }
+
+.summary-card {
+  background: var(--kc-green-pale); border-radius: 16px; padding: 16px; margin-top: 16px;
+  border: 1.5px solid var(--kc-green-soft);
+}
+.sum-row { display: flex; justify-content: space-between; font-size: 13px; padding: 5px 0; }
+.sum-row.savings { color: var(--kc-orange); font-weight: 600; }
+.sum-row.savings .num { color: var(--kc-orange); }
+.sum-row.total {
+  border-top: 1px solid rgba(30,122,59,0.2); margin-top: 6px; padding-top: 12px;
+  font-size: 16px; font-weight: 700; color: var(--kc-green-deep);
+}
+
+.checkout-bar {
+  position: absolute; bottom: 0; left: 0; right: 0; padding: 16px 20px 28px;
+  background: white; border-top: 1px solid var(--kc-gray-light); border-radius: 0 0 32px 32px;
+  display: flex; gap: 12px; align-items: center;
+}
+.checkout-bar .total { flex: 1; }
+.checkout-bar .total .label { font-size: 10px; color: var(--kc-gray); }
+.checkout-bar .total .val { font-size: 18px; font-weight: 700; color: var(--kc-green-deep); }
+.checkout-bar button { flex: 1.4; }
+
+/* ────────────────── SCREEN 8: TRACKING ────────────────── */
+.track { padding: 14px 20px; }
+.track h3 { font-size: 20px; font-weight: 700; margin: 8px 0 4px; }
+.track .sub { font-size: 13px; color: var(--kc-gray); margin-bottom: 18px; }
+.eta-card {
+  background: linear-gradient(135deg, var(--kc-orange) 0%, #FFA070 100%);
+  color: white; padding: 22px; border-radius: 22px; margin-bottom: 22px; position: relative;
+  overflow: hidden; box-shadow: 0 8px 20px rgba(255,122,61,0.3);
+}
+.eta-card::before { content: ''; position: absolute; bottom: -40px; right: -30px; width: 160px; height: 160px; background: rgba(255,255,255,0.08); border-radius: 50%; }
+.eta-card .label { font-size: 11px; opacity: 0.9; letter-spacing: 1.5px; font-weight: 600; margin-bottom: 4px; }
+.eta-card .time { font-size: 28px; font-weight: 700; line-height: 1.1; }
+.eta-card .day { font-size: 13px; opacity: 0.95; margin-top: 4px; }
+
+.locker-info {
+  background: white; border-radius: 16px; padding: 16px; margin-bottom: 18px;
+  box-shadow: var(--shadow-sm); display: flex; align-items: center; gap: 14px;
+}
+.locker-info .ico { font-size: 36px; }
+.locker-info .info { flex: 1; }
+.locker-info .info h5 { font-size: 13px; font-weight: 600; }
+.locker-info .info p { font-size: 11px; color: var(--kc-gray); margin-top: 3px; }
+.locker-info .otp {
+  font-family: 'Caveat', cursive; font-size: 24px; font-weight: 700; color: var(--kc-green-deep);
+  background: var(--kc-green-pale); padding: 6px 12px; border-radius: 10px;
+  letter-spacing: 2px;
+}
+
+.timeline { padding-left: 8px; margin-bottom: 14px; }
+.timeline h4 { font-size: 14px; font-weight: 600; margin-bottom: 14px; padding-left: 6px; }
+.tl-item {
+  position: relative; padding-left: 30px; padding-bottom: 18px;
+}
+.tl-item::before {
+  content: ''; position: absolute; left: 7px; top: 22px; bottom: 0;
+  width: 2px; background: var(--kc-gray-light);
+}
+.tl-item:last-child::before { display: none; }
+.tl-item .dot {
+  position: absolute; left: 0; top: 5px;
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--kc-gray-light); border: 3px solid white;
+  box-shadow: 0 0 0 1px var(--kc-gray-light);
+}
+.tl-item.done .dot { background: var(--kc-green); box-shadow: 0 0 0 1px var(--kc-green); }
+.tl-item.current .dot {
+  background: var(--kc-orange); box-shadow: 0 0 0 1px var(--kc-orange), 0 0 0 5px rgba(255,122,61,0.2);
+  animation: pulseOrange 2s ease-in-out infinite;
+}
+@keyframes pulseOrange {
+  0%, 100% { box-shadow: 0 0 0 1px var(--kc-orange), 0 0 0 5px rgba(255,122,61,0.2); }
+  50% { box-shadow: 0 0 0 1px var(--kc-orange), 0 0 0 9px rgba(255,122,61,0.1); }
+}
+.tl-item.done::before { background: var(--kc-green); }
+.tl-item h5 { font-size: 13px; font-weight: 600; }
+.tl-item p { font-size: 11px; color: var(--kc-gray); margin-top: 2px; }
+.tl-item.current h5 { color: var(--kc-orange); }
+
+/* ────────────────── SCREEN 9: PROFILE ────────────────── */
+.profile { padding: 14px 20px 110px; }
+.profile-head { text-align: center; margin-bottom: 22px; }
+.profile-head .big-av {
+  width: 80px; height: 80px; border-radius: 50%; background: var(--kc-orange);
+  display: inline-flex; align-items: center; justify-content: center; color: white;
+  font-size: 28px; font-weight: 700; margin-bottom: 12px;
+  border: 4px solid white; box-shadow: var(--shadow);
+}
+.profile-head h3 { font-size: 19px; font-weight: 700; }
+.profile-head .bld-name { font-size: 12px; color: var(--kc-gray); margin-top: 3px; display: flex; align-items: center; gap: 4px; justify-content: center; }
+
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+.stat-big {
+  background: white; padding: 18px 14px; border-radius: 18px;
+  text-align: center; box-shadow: var(--shadow-sm); position: relative; overflow: hidden;
+}
+.stat-big .ico { font-size: 26px; margin-bottom: 6px; }
+.stat-big .val { font-size: 22px; font-weight: 700; color: var(--kc-green-deep); margin: 2px 0; }
+.stat-big .lbl { font-size: 10px; color: var(--kc-gray); font-weight: 500; letter-spacing: 0.3px; }
+.stat-big.orange .val { color: var(--kc-orange); }
+
+.standing-section {
+  background: white; border-radius: 18px; padding: 18px; margin-bottom: 14px; box-shadow: var(--shadow-sm);
+}
+.standing-section h4 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.standing-section .desc { font-size: 11px; color: var(--kc-gray); margin-bottom: 14px; }
+.standing-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+.standing-tile {
+  background: var(--kc-cream); padding: 10px 4px; border-radius: 12px; text-align: center; cursor: pointer;
+  border: 1.5px solid transparent; font-size: 22px; transition: all .2s;
+}
+.standing-tile.active { background: var(--kc-green-pale); border-color: var(--kc-green); }
+.standing-tile .name { font-size: 9px; color: var(--kc-charcoal); font-weight: 500; margin-top: 4px; }
+
+.menu-list { background: white; border-radius: 16px; box-shadow: var(--shadow-sm); overflow: hidden; }
+.menu-item {
+  padding: 14px 16px; display: flex; align-items: center; gap: 12px; cursor: pointer;
+  border-bottom: 1px solid var(--kc-gray-light);
+}
+.menu-item:last-child { border: none; }
+.menu-item:hover { background: var(--kc-cream); }
+.menu-item .ico { width: 28px; height: 28px; border-radius: 8px; background: var(--kc-green-pale); display: flex; align-items: center; justify-content: center; color: var(--kc-green-deep); }
+.menu-item .label { flex: 1; font-size: 13px; font-weight: 500; }
+.menu-item .arrow { color: var(--kc-gray); font-size: 14px; }
+
+/* ────── Reveal animations on screen switch ────── */
+.phone { transition: transform .3s ease; }
+.screen-body > * {
+  animation: slideUp .4s ease both;
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Side annotations ─────────────────────────── */
+.annot {
+  position: absolute; background: var(--kc-charcoal); color: var(--kc-cream);
+  font-size: 11px; padding: 6px 10px; border-radius: 8px; font-weight: 500;
+  white-space: nowrap; box-shadow: var(--shadow);
+}
+.annot::after {
+  content: ''; position: absolute; width: 0; height: 0;
+}
+
+/* ═════════════════════════════════════════════════════════════
+   MOBILE MEDIA QUERY (placed last for proper override priority)
+   On phones, drop the studio framing and run as a native-feeling app.
+   ═════════════════════════════════════════════════════════════ */
+@media (max-width: 600px) {
+  html, body { background: var(--kc-cream) !important; overflow: hidden; }
+  .lab {
+    padding: 0 !important;
+    min-height: 100vh; min-height: 100dvh;
+    display: block !important;
+  }
+  .lab-head { display: none !important; }
+  .stage {
+    display: block !important;
+    width: 100vw !important; max-width: none !important;
+    gap: 0 !important;
+  }
+  .phone {
+    width: 100vw !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    background: var(--kc-cream) !important;
+    flex-shrink: 0;
+  }
+  .phone::before { display: none !important; }
+  .screen { border-radius: 0 !important; }
+  .status-bar {
+    padding-top: env(safe-area-inset-top, 8px);
+    height: calc(36px + env(safe-area-inset-top, 8px));
+    align-items: flex-end;
+    padding-bottom: 4px;
+  }
+  .screen-body {
+    top: calc(36px + env(safe-area-inset-top, 8px)) !important;
+    bottom: env(safe-area-inset-bottom, 0px) !important;
+  }
+  .tabbar, .pd-actions, .pool-cta, .checkout-bar {
+    border-radius: 0 !important;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .nav-rail {
+    bottom: 0;
+    padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+    transform: translateY(100%);
+    transition: transform .3s ease;
+  }
+  .nav-rail.open { transform: translateY(0); }
+  .nav-fab {
+    position: fixed;
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    right: 16px;
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--kc-charcoal); color: white;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+    z-index: 1100;
+    cursor: pointer; border: none;
+  }
+  .nav-fab svg { width: 22px; height: 22px; }
+}
+@media (min-width: 601px) {
+  .nav-fab { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="lab">
+  <noscript>
+    <div style="position:fixed;top:0;left:0;right:0;background:#FF7A3D;color:white;padding:14px 16px;text-align:center;font-family:sans-serif;font-size:13px;z-index:9999;font-weight:600;">
+      ⚠️ JavaScript is disabled. Open this file in a real browser (Safari, Chrome) — not an email preview or app viewer.
+    </div>
+  </noscript>
+  <div class="lab-head">
+    <div class="badge">HIGH-FIDELITY PROTOTYPE · USER TESTING READY</div>
+    <h1>Kampong Cart <span class="accent">— App Prototype</span></h1>
+    <p>Tap the chips below to walk through each screen. Buttons within screens are also clickable.</p>
+  </div>
+
+  <div class="stage">
+    <div class="phone">
+      <div class="screen" id="screen">
+        <!-- Status bar persists -->
+        <div class="status-bar">
+          <span>9:41</span>
+          <div class="status-icons">
+            <svg viewBox="0 0 18 12" fill="currentColor"><path d="M1 9h2v3H1zm4-2h2v5H5zm4-2h2v7H9zm4-2h2v9h-2zm4-2h2v11h-2z"/></svg>
+            <svg viewBox="0 0 16 11" fill="currentColor"><path d="M8 1.5C5.5 1.5 3.2 2.4 1.5 4l1 1c1.5-1.3 3.4-2 5.5-2s4 .7 5.5 2l1-1C12.8 2.4 10.5 1.5 8 1.5zm0 3c-1.5 0-2.9.5-4 1.4l1 1c.8-.6 1.9-1 3-1s2.2.4 3 1l1-1c-1.1-.9-2.5-1.4-4-1.4zm0 3c-.7 0-1.4.2-1.9.7l1.9 1.9 1.9-1.9c-.5-.5-1.2-.7-1.9-.7z"/></svg>
+            <svg viewBox="0 0 24 11" fill="none" stroke="currentColor" stroke-width="1"><rect x="0.5" y="0.5" width="21" height="10" rx="2.5"/><rect x="2" y="2" width="18" height="7" rx="1.5" fill="currentColor"/><rect x="22" y="3.5" width="1.5" height="4" rx="0.5" fill="currentColor"/></svg>
+          </div>
+        </div>
+        <div class="screen-body" id="screen-body">
+          <!-- Pre-rendered welcome screen (also injected by JS on init). If you see a blank screen here, your viewer is blocking JavaScript — open the file in Safari, Chrome, or another real browser. -->
+          <div class="welcome">
+            <div class="welcome-logo">
+              <svg width="56" height="56" viewBox="0 0 56 56" fill="none">
+                <path d="M28 6 L48 22 L48 48 L8 48 L8 22 Z" fill="#4CAF50"/>
+                <path d="M28 6 L48 22 L8 22 Z" fill="#1E7A3B"/>
+                <circle cx="22" cy="36" r="3" fill="#FFF"/>
+                <circle cx="34" cy="36" r="3" fill="#FFF"/>
+                <rect x="18" y="28" width="20" height="5" rx="1" fill="#FFF"/>
+              </svg>
+            </div>
+            <h2>Buy together.<br>Save together.<span class="accent">Stronger together.</span></h2>
+            <p>Pool grocery orders with your neighbours. Save more, waste less, build a stronger kampong.</p>
+            <div class="welcome-features">
+              <div class="welcome-feat">
+                <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7v10l10 5 10-5V7l-10-5z"/></svg></div>
+                <span>Save up to 25% on weekly groceries</span>
+              </div>
+              <div class="welcome-feat">
+                <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="3"/><circle cx="15" cy="7" r="3"/><path d="M3 21v-2a4 4 0 014-4h10a4 4 0 014 4v2"/></svg></div>
+                <span>Pool orders with verified neighbours</span>
+              </div>
+              <div class="welcome-feat">
+                <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></div>
+                <span>One refrigerated locker pickup</span>
+              </div>
+            </div>
+            <div class="welcome-actions">
+              <button class="btn-primary" onclick="go('building')">Get Started</button>
+              <div class="alt">Already have an account? <b>Log in</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<nav class="nav-rail" id="navRail">
+  <div class="nav-rail-inner">
+    <div class="nav-chip active" data-screen="welcome"><span class="num">1</span> Welcome</div>
+    <div class="nav-chip" data-screen="building"><span class="num">2</span> Building</div>
+    <div class="nav-chip" data-screen="home"><span class="num">3</span> Home</div>
+    <div class="nav-chip" data-screen="browse"><span class="num">4</span> Browse</div>
+    <div class="nav-chip" data-screen="product"><span class="num">5</span> Product</div>
+    <div class="nav-chip" data-screen="pool"><span class="num">6</span> Pool</div>
+    <div class="nav-chip" data-screen="cart"><span class="num">7</span> Cart</div>
+    <div class="nav-chip" data-screen="tracking"><span class="num">8</span> Tracking</div>
+    <div class="nav-chip" data-screen="profile"><span class="num">9</span> Profile</div>
+  </div>
+</nav>
+
+<button class="nav-fab" id="navFab" aria-label="Show all screens">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+</button>
+
+<script>
+const screens = {
+  // ═══════════════ 1. WELCOME ═══════════════
+  welcome: `
+    <div class="welcome">
+      <div class="welcome-logo">
+        <svg width="56" height="56" viewBox="0 0 56 56" fill="none">
+          <path d="M28 6 L48 22 L48 48 L8 48 L8 22 Z" fill="#4CAF50"/>
+          <path d="M28 6 L48 22 L8 22 Z" fill="#1E7A3B"/>
+          <circle cx="22" cy="36" r="3" fill="#FFF"/>
+          <circle cx="34" cy="36" r="3" fill="#FFF"/>
+          <rect x="18" y="28" width="20" height="5" rx="1" fill="#FFF"/>
+        </svg>
+      </div>
+      <h2>Buy together.<br>Save together.<span class="accent">Stronger together.</span></h2>
+      <p>Pool grocery orders with your neighbours. Save more, waste less, build a stronger kampong.</p>
+      <div class="welcome-features">
+        <div class="welcome-feat">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7v10l10 5 10-5V7l-10-5z"/></svg></div>
+          <span>Save up to 25% on weekly groceries</span>
+        </div>
+        <div class="welcome-feat">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="3"/><circle cx="15" cy="7" r="3"/><path d="M3 21v-2a4 4 0 014-4h10a4 4 0 014 4v2"/></svg></div>
+          <span>Pool orders with verified neighbours</span>
+        </div>
+        <div class="welcome-feat">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></div>
+          <span>One refrigerated locker pickup</span>
+        </div>
+      </div>
+      <div class="welcome-actions">
+        <button class="btn-primary" onclick="go('building')">Get Started</button>
+        <div class="alt">Already have an account? <b>Log in</b></div>
+      </div>
+    </div>
+  `,
+
+  // ═══════════════ 2. BUILDING SETUP ═══════════════
+  building: `
+    <div class="bld">
+      <div class="scr-head">
+        <div class="back-btn" onclick="go('welcome')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg></div>
+      </div>
+      <h2>Find your building</h2>
+      <p class="sub">Kampong Cart works when your neighbours join too. Tap your block to begin.</p>
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input placeholder="Search by block, condo or postal code" value="Bedok">
+      </div>
+      <div class="bld-list">
+        <div class="bld-item selected" onclick="go('home')">
+          <div class="bld-item-info">
+            <h4>Bedok Residences · Tower B</h4>
+            <p>Bedok Reservoir Rd · Postal 478749</p>
+          </div>
+          <div class="bld-item-meta">●  42 active</div>
+        </div>
+        <div class="bld-item" onclick="go('home')">
+          <div class="bld-item-info">
+            <h4>The Glades · Block 12</h4>
+            <p>Bedok Rise · Postal 469824</p>
+          </div>
+          <div class="bld-item-meta">●  18 active</div>
+        </div>
+        <div class="bld-item" onclick="go('home')">
+          <div class="bld-item-info">
+            <h4>Bedok Court · Tower A</h4>
+            <p>Bedok Sth Ave 3 · Postal 469271</p>
+          </div>
+          <div class="bld-item-meta" style="background:#FFF1E6;color:#FF7A3D">Pilot wave</div>
+        </div>
+        <div class="bld-item" onclick="go('home')">
+          <div class="bld-item-info">
+            <h4>Bedok 88 · Block 88</h4>
+            <p>Bedok Nth St 1 · Postal 460088</p>
+          </div>
+          <div class="bld-item-meta" style="background:#F3F4F6;color:#6B7280">Coming soon</div>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="go('home')">Confirm Building</button>
+    </div>
+  `,
+
+  // ═══════════════ 3. HOME ═══════════════
+  home: `
+    <div class="home">
+      <div class="home-head">
+        <div class="home-greet">
+          <h3>Hi, Sarah 👋</h3>
+          <p>📍 Bedok Residences · Tower B</p>
+        </div>
+        <div class="avatar" onclick="go('profile')">SC</div>
+      </div>
+
+      <div class="live-banner" onclick="go('pool')">
+        <div class="live-tag"><span class="pulse"></span>LIVE IN YOUR BUILDING</div>
+        <h4>4 households joined Tuesday's pool — unlock free delivery if 5 join!</h4>
+        <div class="prog"><div class="prog-fill"></div></div>
+        <div class="prog-meta">
+          <span>4 of 5 households</span>
+          <span>Closes Tue · 6:00 PM</span>
+        </div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-card">
+          <div class="label">Saved this month</div>
+          <div class="val">$42.30</div>
+          <div class="meta"><span class="up">↑ 18%</span> vs last</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Deliveries pooled</div>
+          <div class="val">7</div>
+          <div class="meta">≈ 2.4 kg CO₂ saved</div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h4>Active pools in your building</h4>
+        <a onclick="go('pool')">See all →</a>
+      </div>
+      <div class="pool-list">
+        <div class="pool-card" onclick="go('pool')">
+          <div class="ico">🥬</div>
+          <div class="info">
+            <h5>Fresh Produce Pool</h5>
+            <p>4 neighbours · Closes Tue 6PM</p>
+          </div>
+          <div class="meta-right">
+            <div class="save">-$8</div>
+            <div class="time">2d left</div>
+          </div>
+        </div>
+        <div class="pool-card" onclick="go('pool')">
+          <div class="ico">🥛</div>
+          <div class="info">
+            <h5>Weekly Dairy & Eggs</h5>
+            <p>3 neighbours · Closes Wed 6PM</p>
+          </div>
+          <div class="meta-right">
+            <div class="save">-$5</div>
+            <div class="time">3d left</div>
+          </div>
+        </div>
+        <div class="pool-card" onclick="go('pool')">
+          <div class="ico">🧴</div>
+          <div class="info">
+            <h5>Household Essentials</h5>
+            <p>6 neighbours · Closes Fri 8PM</p>
+          </div>
+          <div class="meta-right">
+            <div class="save">-$12</div>
+            <div class="time">5d left</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="quick-add" onclick="go('browse')">
+        <div class="ico">+</div>
+        <div class="text">
+          <h5>Start your weekly basket</h5>
+          <p>Add items — we'll find the cheapest store for you</p>
+        </div>
+      </div>
+
+      <div class="tabbar">
+        <div class="tab active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12L12 4l9 8M5 10v10h14V10"/></svg>Home</div>
+        <div class="tab" onclick="go('browse')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>Browse</div>
+        <div class="tab" onclick="go('pool')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="7" r="3"/><circle cx="15" cy="7" r="3"/><path d="M3 21v-2a4 4 0 014-4h10a4 4 0 014 4v2"/></svg>Pools</div>
+        <div class="tab" onclick="go('cart')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3h2l3 12h12l2-9H6"/><circle cx="9" cy="20" r="1"/><circle cx="17" cy="20" r="1"/></svg>Cart</div>
+        <div class="tab" onclick="go('profile')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0112 0v1"/></svg>You</div>
+      </div>
+    </div>
+  `,
+
+  // ═══════════════ 4. BROWSE ═══════════════
+  browse: `
+    <div class="browse">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+        <div class="back-btn" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg></div>
+        <h3 style="margin:0">Browse</h3>
+      </div>
+      <div class="search" style="margin-bottom:14px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input placeholder="Find the cheapest price across 3 stores">
+      </div>
+      <div class="cat-row">
+        <div class="cat-chip active">All</div>
+        <div class="cat-chip">🥬 Fresh</div>
+        <div class="cat-chip">🥛 Dairy</div>
+        <div class="cat-chip">🍞 Pantry</div>
+        <div class="cat-chip">🧊 Frozen</div>
+        <div class="cat-chip">🧴 Household</div>
+      </div>
+      <div class="prod-grid">
+        <div class="prod-card" onclick="go('product')">
+          <div class="prod-img">🥚
+            <div class="prod-badge">CHEAPEST</div>
+          </div>
+          <div class="prod-info">
+            <h5>Pasar Fresh Eggs</h5>
+            <div class="qty">Tray of 10</div>
+            <div class="price-row">
+              <span class="price">$3.95</span>
+              <span class="strike">$4.50</span>
+            </div>
+            <div class="retailer">FairPrice</div>
+            <button class="add-btn" onclick="event.stopPropagation();this.textContent='✓ Added'">+ Add to basket</button>
+          </div>
+        </div>
+        <div class="prod-card" onclick="go('product')">
+          <div class="prod-img">🥛
+            <div class="prod-badge" style="background:#FFC857;color:#1F2937">POOL -15%</div>
+          </div>
+          <div class="prod-info">
+            <h5>Greenfields Milk</h5>
+            <div class="qty">1L · Fresh</div>
+            <div class="price-row">
+              <span class="price">$4.20</span>
+              <span class="strike">$4.95</span>
+            </div>
+            <div class="retailer">RedMart</div>
+            <button class="add-btn" onclick="event.stopPropagation();this.textContent='✓ Added'">+ Add to basket</button>
+          </div>
+        </div>
+        <div class="prod-card" onclick="go('product')">
+          <div class="prod-img">🍞</div>
+          <div class="prod-info">
+            <h5>Gardenia Wholemeal</h5>
+            <div class="qty">600g loaf</div>
+            <div class="price-row">
+              <span class="price">$3.20</span>
+            </div>
+            <div class="retailer">FairPrice</div>
+            <button class="add-btn" onclick="event.stopPropagation();this.textContent='✓ Added'">+ Add to basket</button>
+          </div>
+        </div>
+        <div class="prod-card" onclick="go('product')">
+          <div class="prod-img">🥬
+            <div class="prod-badge">CHEAPEST</div>
+          </div>
+          <div class="prod-info">
+            <h5>Cameron Highlands Greens</h5>
+            <div class="qty">300g pack</div>
+            <div class="price-row">
+              <span class="price">$2.80</span>
+              <span class="strike">$3.50</span>
+            </div>
+            <div class="retailer">Lazada Fresh</div>
+            <button class="add-btn" onclick="event.stopPropagation();this.textContent='✓ Added'">+ Add to basket</button>
+          </div>
+        </div>
+        <div class="prod-card" onclick="go('product')">
+          <div class="prod-img">🍌</div>
+          <div class="prod-info">
+            <h5>Pisang Mas Banana</h5>
+            <div class="qty">500g · Local</div>
+            <div class="price-row">
+              <span class="price">$2.40</span>
+            </div>
+            <div class="retailer">RedMart</div>
+            <button class="add-btn" onclick="event.stopPropagation();this.textContent='✓ Added'">+ Add to basket</button>
+          </div>
+        </div>
+        <div class="prod-card" onclick="go('product')">
+          <div class="prod-img">🐔
+            <div class="prod-badge" style="background:#FFC857;color:#1F2937">POOL -10%</div>
+          </div>
+          <div class="prod-info">
+            <h5>Sakura Chicken Thigh</h5>
+            <div class="qty">600g</div>
+            <div class="price-row">
+              <span class="price">$8.10</span>
+              <span class="strike">$9.00</span>
+            </div>
+            <div class="retailer">FairPrice</div>
+            <button class="add-btn" onclick="event.stopPropagation();this.textContent='✓ Added'">+ Add to basket</button>
+          </div>
+        </div>
+      </div>
+      <div class="tabbar">
+        <div class="tab" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12L12 4l9 8M5 10v10h14V10"/></svg>Home</div>
+        <div class="tab active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>Browse</div>
+        <div class="tab" onclick="go('pool')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="7" r="3"/><circle cx="15" cy="7" r="3"/><path d="M3 21v-2a4 4 0 014-4h10a4 4 0 014 4v2"/></svg>Pools</div>
+        <div class="tab" onclick="go('cart')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3h2l3 12h12l2-9H6"/><circle cx="9" cy="20" r="1"/><circle cx="17" cy="20" r="1"/></svg>Cart</div>
+        <div class="tab" onclick="go('profile')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0112 0v1"/></svg>You</div>
+      </div>
+    </div>
+  `,
+
+  // ═══════════════ 5. PRODUCT DETAIL ═══════════════
+  product: `
+    <div class="pd">
+      <div class="pd-hero">
+        <div class="pd-back" onclick="go('browse')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg></div>
+        <div class="pd-fav"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF7A3D" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+        🥛
+      </div>
+      <div class="pd-content">
+        <h2>Greenfields Fresh Milk</h2>
+        <p class="pd-sub">1L · Whole milk · Pasteurised</p>
+
+        <div class="compare-box">
+          <div class="compare-head">Price comparison · 3 retailers</div>
+          <div class="compare-row best">
+            <div class="compare-name">
+              <strong>RedMart</strong>
+              <span class="tag">BEST</span>
+            </div>
+            <div class="compare-price">$4.20</div>
+          </div>
+          <div class="compare-row">
+            <div class="compare-name">FairPrice</div>
+            <div class="compare-price">$4.65</div>
+          </div>
+          <div class="compare-row">
+            <div class="compare-name">Lazada Fresh</div>
+            <div class="compare-price">$4.95</div>
+          </div>
+        </div>
+
+        <div class="neighbor-card">
+          <div class="ico">👥</div>
+          <div class="text">
+            <h5>3 neighbours also buying this</h5>
+            <p>Join the pool to save an extra <b>$0.80</b> on this item</p>
+          </div>
+        </div>
+
+        <div style="font-size:13px;color:#6B7280;line-height:1.6;margin-bottom:20px;">
+          Sourced from Greenfields' Indonesian dairy farms. Single-origin whole milk, no added preservatives. Refrigerated supply chain end-to-end via Kampong Cart locker.
+        </div>
+      </div>
+      <div class="pd-actions">
+        <div class="pd-qty">
+          <button onclick="this.nextElementSibling.textContent=Math.max(1,parseInt(this.nextElementSibling.textContent)-1)">−</button>
+          <span>2</span>
+          <button onclick="this.previousElementSibling.textContent=parseInt(this.previousElementSibling.textContent)+1">+</button>
+        </div>
+        <button class="btn-primary" style="flex:1" onclick="go('cart')">Add · $8.40</button>
+      </div>
+    </div>
+  `,
+
+  // ═══════════════ 6. ACTIVE POOL ═══════════════
+  pool: `
+    <div class="pool-screen">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+        <div class="back-btn" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg></div>
+      </div>
+      <div class="pool-head-card">
+        <div class="live-tag"><span class="pulse"></span>POOL IS LIVE</div>
+        <h2>Fresh Produce Pool</h2>
+        <div class="sub">Bedok Residences Tower B · Tuesday 6PM cutoff</div>
+        <div class="pool-progress">
+          <div class="pool-circ">
+            <svg width="80" height="80">
+              <circle cx="40" cy="40" r="34" class="bg"/>
+              <circle cx="40" cy="40" r="34" class="fg" stroke-dasharray="213.6" stroke-dashoffset="42.7"/>
+            </svg>
+            <div class="pool-circ-text">
+              <div class="num">4/5</div>
+              <div class="lbl">HOUSEHOLDS</div>
+            </div>
+          </div>
+          <div class="pool-info-text">
+            <h5>1 more to unlock free delivery</h5>
+            <p>Invite a neighbour and everyone saves $2 more on the shared shipping cost.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="members-row">
+        <div class="label">Joined neighbours</div>
+        <div class="member-avs">
+          <div class="member-av c1">SC</div>
+          <div class="member-av c2">JT</div>
+          <div class="member-av c3">RK</div>
+          <div class="member-av c4">+1</div>
+          <div class="member-av empty">?</div>
+        </div>
+      </div>
+
+      <div class="pool-items-section">
+        <h4>What's in this pool</h4>
+        <div class="pool-item">
+          <div class="ico">🥬</div>
+          <div class="info">
+            <h5>Cameron Highlands Greens</h5>
+            <p>x4 packs · Lazada Fresh</p>
+          </div>
+          <div class="price">
+            <div class="now">$11.20</div>
+            <div class="save">save $2.80</div>
+          </div>
+        </div>
+        <div class="pool-item">
+          <div class="ico">🥚</div>
+          <div class="info">
+            <h5>Pasar Fresh Eggs (tray of 10)</h5>
+            <p>x3 trays · FairPrice</p>
+          </div>
+          <div class="price">
+            <div class="now">$11.85</div>
+            <div class="save">save $1.65</div>
+          </div>
+        </div>
+        <div class="pool-item">
+          <div class="ico">🍌</div>
+          <div class="info">
+            <h5>Pisang Mas Banana</h5>
+            <p>x5 bundles · RedMart</p>
+          </div>
+          <div class="price">
+            <div class="now">$12.00</div>
+            <div class="save">save $1.50</div>
+          </div>
+        </div>
+        <div class="pool-item">
+          <div class="ico">🍅</div>
+          <div class="info">
+            <h5>Cherry Tomatoes</h5>
+            <p>x4 punnets · FairPrice</p>
+          </div>
+          <div class="price">
+            <div class="now">$9.60</div>
+            <div class="save">save $2.00</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pool-cta">
+        <div class="price-info">
+          <div class="label">Your savings if you join</div>
+          <div class="val">$8.00</div>
+        </div>
+        <button class="btn-primary" onclick="go('cart')">Join this Pool</button>
+      </div>
+    </div>
+  `,
+
+  // ═══════════════ 7. CART ═══════════════
+  cart: `
+    <div class="cart">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+        <div class="back-btn" onclick="go('browse')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg></div>
+        <h3 style="margin:0">Your Basket</h3>
+      </div>
+      <p style="font-size:12px;color:#6B7280;margin-bottom:14px;">5 items · Tue 6PM pool · Tower B</p>
+
+      <div class="cart-item">
+        <div class="ico">🥛</div>
+        <div class="info">
+          <h5>Greenfields Milk · 1L</h5>
+          <p>x2 · <span class="retailer">RedMart</span></p>
+        </div>
+        <div class="price">$8.40</div>
+      </div>
+      <div class="cart-item">
+        <div class="ico">🥬</div>
+        <div class="info">
+          <h5>Cameron Greens · 300g</h5>
+          <p>x1 · <span class="retailer">Lazada Fresh</span></p>
+        </div>
+        <div class="price">$2.80</div>
+      </div>
+      <div class="cart-item">
+        <div class="ico">🥚</div>
+        <div class="info">
+          <h5>Pasar Eggs · Tray of 10</h5>
+          <p>x1 · <span class="retailer">FairPrice</span></p>
+        </div>
+        <div class="price">$3.95</div>
+      </div>
+      <div class="cart-item">
+        <div class="ico">🍞</div>
+        <div class="info">
+          <h5>Gardenia Wholemeal</h5>
+          <p>x1 · <span class="retailer">FairPrice</span></p>
+        </div>
+        <div class="price">$3.20</div>
+      </div>
+      <div class="cart-item">
+        <div class="ico">🐔</div>
+        <div class="info">
+          <h5>Sakura Chicken Thigh</h5>
+          <p>x1 · <span class="retailer">FairPrice</span></p>
+        </div>
+        <div class="price">$8.10</div>
+      </div>
+
+      <div class="section-card">
+        <h4>📦 Locker collection</h4>
+        <div class="locker-opt selected">
+          <div class="ico">🏢</div>
+          <div class="text">
+            <h5>Tower B Lobby Locker</h5>
+            <p>Tue 4–6 PM · Refrigerated</p>
+          </div>
+          <div class="rad"></div>
+        </div>
+        <div class="locker-opt">
+          <div class="ico">🚪</div>
+          <div class="text">
+            <h5>Door delivery (+$3.50)</h5>
+            <p>Tue 6–8 PM · No pool benefit</p>
+          </div>
+          <div class="rad"></div>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="sum-row"><span>Subtotal</span><span class="num">$34.45</span></div>
+        <div class="sum-row savings"><span>Pool savings (4 households)</span><span class="num">−$8.00</span></div>
+        <div class="sum-row"><span>Delivery (shared)</span><span class="num">FREE</span></div>
+        <div class="sum-row total"><span>Total</span><span class="num">$26.45</span></div>
+      </div>
+
+      <div class="checkout-bar">
+        <div class="total">
+          <div class="label">You save</div>
+          <div class="val">$8.00 🎉</div>
+        </div>
+        <button class="btn-primary" onclick="go('tracking')">Place Order</button>
+      </div>
+    </div>
+  `,
+
+  // ═══════════════ 8. TRACKING ═══════════════
+  tracking: `
+    <div class="track">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+        <div class="back-btn" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg></div>
+      </div>
+      <h3>Order #KC-2841</h3>
+      <p class="sub">Pool of 5 households · Bedok Residences Tower B</p>
+
+      <div class="eta-card">
+        <div class="label">ARRIVES IN YOUR LOCKER</div>
+        <div class="time">Tue · 4 – 6 PM</div>
+        <div class="day">Tomorrow, 28 May 2026</div>
+      </div>
+
+      <div class="locker-info">
+        <div class="ico">🔐</div>
+        <div class="info">
+          <h5>Locker B-12 · Tower B Lobby</h5>
+          <p>OTP active 30 min after delivery</p>
+        </div>
+        <div class="otp">8214</div>
+      </div>
+
+      <div class="timeline">
+        <h4>Order journey</h4>
+        <div class="tl-item done">
+          <div class="dot"></div>
+          <h5>Order placed</h5>
+          <p>Today · 10:24 AM</p>
+        </div>
+        <div class="tl-item done">
+          <div class="dot"></div>
+          <h5>Pool closed · 5 households joined 🎉</h5>
+          <p>Today · 6:00 PM</p>
+        </div>
+        <div class="tl-item current">
+          <div class="dot"></div>
+          <h5>Packing at FairPrice & RedMart</h5>
+          <p>Now · Items consolidated by your dedicated picker</p>
+        </div>
+        <div class="tl-item">
+          <div class="dot"></div>
+          <h5>Out for delivery to Tower B</h5>
+          <p>Tue · 3:30 PM (estimated)</p>
+        </div>
+        <div class="tl-item">
+          <div class="dot"></div>
+          <h5>Loaded into Locker B-12</h5>
+          <p>Tue · 4–6 PM · OTP sent via push</p>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;padding:14px 0 12px;">
+        <button class="btn-secondary" style="flex:1" onclick="alert('Order chat would open')">💬 Chat</button>
+        <button class="btn-orange" style="flex:1" onclick="go('home')">Back to home</button>
+      </div>
+    </div>
+  `,
+
+  // ═══════════════ 9. PROFILE ═══════════════
+  profile: `
+    <div class="profile">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+        <div class="back-btn" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg></div>
+      </div>
+      <div class="profile-head">
+        <div class="big-av">SC</div>
+        <h3>Sarah Chen</h3>
+        <div class="bld-name">📍 Bedok Residences · Tower B</div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-big">
+          <div class="ico">💰</div>
+          <div class="val">$186</div>
+          <div class="lbl">SAVED IN 2026</div>
+        </div>
+        <div class="stat-big orange">
+          <div class="ico">🌱</div>
+          <div class="val">12</div>
+          <div class="lbl">FEWER DELIVERIES</div>
+        </div>
+        <div class="stat-big">
+          <div class="ico">🏆</div>
+          <div class="val">23</div>
+          <div class="lbl">POOLS JOINED</div>
+        </div>
+        <div class="stat-big orange">
+          <div class="ico">👥</div>
+          <div class="val">8</div>
+          <div class="lbl">NEIGHBOURS INVITED</div>
+        </div>
+      </div>
+
+      <div class="standing-section">
+        <h4>📋 Your standing list</h4>
+        <div class="desc">Items we'll auto-add to your weekly basket. Tap to toggle.</div>
+        <div class="standing-grid">
+          <div class="standing-tile active">🥛<div class="name">Milk</div></div>
+          <div class="standing-tile active">🥚<div class="name">Eggs</div></div>
+          <div class="standing-tile active">🍞<div class="name">Bread</div></div>
+          <div class="standing-tile active">🍌<div class="name">Banana</div></div>
+          <div class="standing-tile active">🍅<div class="name">Tomato</div></div>
+          <div class="standing-tile active">🥬<div class="name">Greens</div></div>
+          <div class="standing-tile">☕<div class="name">Coffee</div></div>
+          <div class="standing-tile">🧴<div class="name">Detergent</div></div>
+        </div>
+        <button class="btn-secondary" style="width:100%">Edit standing list</button>
+      </div>
+
+      <div class="menu-list">
+        <div class="menu-item">
+          <div class="ico">🔔</div>
+          <div class="label">Notifications</div>
+          <div class="arrow">›</div>
+        </div>
+        <div class="menu-item">
+          <div class="ico">📍</div>
+          <div class="label">Locker preferences</div>
+          <div class="arrow">›</div>
+        </div>
+        <div class="menu-item">
+          <div class="ico">💳</div>
+          <div class="label">Payment methods</div>
+          <div class="arrow">›</div>
+        </div>
+        <div class="menu-item">
+          <div class="ico">❓</div>
+          <div class="label">Help & support</div>
+          <div class="arrow">›</div>
+        </div>
+      </div>
+
+      <div class="tabbar">
+        <div class="tab" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12L12 4l9 8M5 10v10h14V10"/></svg>Home</div>
+        <div class="tab" onclick="go('browse')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>Browse</div>
+        <div class="tab" onclick="go('pool')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="7" r="3"/><circle cx="15" cy="7" r="3"/><path d="M3 21v-2a4 4 0 014-4h10a4 4 0 014 4v2"/></svg>Pools</div>
+        <div class="tab" onclick="go('cart')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3h2l3 12h12l2-9H6"/><circle cx="9" cy="20" r="1"/><circle cx="17" cy="20" r="1"/></svg>Cart</div>
+        <div class="tab active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0112 0v1"/></svg>You</div>
+      </div>
+    </div>
+  `
+};
+
+function go(name) {
+  const body = document.getElementById('screen-body');
+  body.innerHTML = screens[name];
+  // Re-trigger animations
+  body.querySelectorAll('*').forEach(el => {
+    el.style.animation = 'none';
+  });
+  // Update nav chip
+  document.querySelectorAll('.nav-chip').forEach(c => c.classList.remove('active'));
+  document.querySelector(`.nav-chip[data-screen="${name}"]`)?.classList.add('active');
+  // Scroll back to top on screen change
+  body.scrollTop = 0;
+  // Close nav rail on mobile after selecting
+  document.getElementById('navRail')?.classList.remove('open');
+  // Smooth scroll page to phone if user clicked a nav chip (desktop only)
+  if (window.innerWidth > 600) {
+    document.querySelector('.phone')?.scrollIntoView({behavior:'smooth', block:'center'});
+  }
+}
+
+document.querySelectorAll('.nav-chip').forEach(chip => {
+  chip.addEventListener('click', () => go(chip.dataset.screen));
+});
+
+// FAB toggles the screen-navigator on mobile
+document.getElementById('navFab')?.addEventListener('click', () => {
+  document.getElementById('navRail').classList.toggle('open');
+});
+
+// Init with welcome
+go('welcome');
+</script>
+
+</body>
+</html>
